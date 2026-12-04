@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Species Interactions: Field &amp; Virtual Laboratory Report Builder | ENVS 1402L</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & WCAG 2.2 LEVEL AA PALETTE (>= 4.5:1 Contrast)
+       ========================================================================== */
+    :root {
+      --forest-900: #1b4332;
+      --forest-800: #23533e;
+      --forest-700: #2d6a4f;
+      --forest-100: #e9f5ef;
+      --forest-50:  #f4fbf7;
+      --slate-900:  #111827;
+      --slate-800:  #1f2937;
+      --slate-700:  #374151;
+      --slate-600:  #4b5563;
+      --slate-300:  #cbd5e1;
+      --slate-200:  #e2e8f0;
+      --slate-50:   #f8fafc;
+      --white:      #ffffff;
+      --amber-900:  #78350f;
+      --amber-100:  #fef3c7;
+      --amber-700:  #b45309;
+      --red-800:    #991b1b;
+      --red-50:     #fef2f2;
+      --focus-ring: #d97706;
+      --radius:     8px;
+      --shadow-sm:  0 1px 3px rgba(17, 24, 39, 0.08);
+      --shadow-md:  0 4px 12px rgba(17, 24, 39, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--slate-800);
+      background-color: var(--slate-50);
+    }
+
+    /* Skip Navigation Link for Keyboard / Screen Reader Users */
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      background-color: var(--forest-900);
+      color: var(--white);
+      padding: 0.75rem 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      z-index: 2000;
+    }
+
+    .skip-link:focus {
+      top: 0;
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Focus Indicators (WCAG 2.4.7 & 2.4.11) */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--forest-900);
+      box-shadow: 0 0 0 5px var(--focus-ring);
+    }
+
+    /* ==========================================================================
+       HEADER & LAYOUT
+       ========================================================================== */
+    .app-header {
+      background-color: var(--forest-900);
+      color: var(--white);
+      padding: 1.75rem 1rem;
+      border-bottom: 5px solid var(--forest-700);
+    }
+
+    .container {
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .course-badge {
+      display: inline-block;
+      background-color: var(--forest-700);
+      color: var(--white);
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .app-header h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+
+    .app-header p {
+      margin: 0;
+      color: #e2e8f0;
+      max-width: 54rem;
+    }
+
+    main {
+      padding: 1.75rem 0 4rem 0;
+    }
+
+    /* ==========================================================================
+       SECTIONS, CARDS & COLLAPSIBLE REFERENCE GUIDE
+       ========================================================================== */
+    .card-section {
+      background-color: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-section h2 {
+      margin-top: 0;
+      color: var(--forest-900);
+      font-size: 1.35rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid var(--forest-100);
+    }
+
+    .card-section h3 {
+      color: var(--forest-800);
+      font-size: 1.12rem;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-intro {
+      color: var(--slate-700);
+      margin-top: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Verification & Safety Callout */
+    .rule-banner {
+      background-color: var(--amber-100);
+      border-left: 5px solid var(--amber-700);
+      color: var(--amber-900);
+      padding: 1rem 1.2rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .rule-banner strong.banner-title {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Collapsible Reference Guide */
+    details.ref-guide {
+      background-color: var(--forest-50);
+      border: 2px solid var(--forest-700);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.75rem;
+    }
+
+    details.ref-guide summary {
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--forest-900);
+      cursor: pointer;
+      padding: 0.25rem 0;
+      list-style-position: inside;
+    }
+
+    .ref-content {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--slate-300);
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .ref-box {
+      background-color: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .ref-box h3 {
+      margin-top: 0;
+      color: var(--forest-900);
+      font-size: 1.05rem;
+    }
+
+    .ref-box ul, .ref-box ol {
+      margin: 0.4rem 0 0 1.25rem;
+      padding: 0;
+    }
+
+    /* Accessible Key Terms Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--slate-300);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--forest-900);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background-color: var(--forest-50);
+    }
+
+    /* ==========================================================================
+       FORM CONTROLS & ENTRY CARDS
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.95rem;
+    }
+
+    label, .group-label {
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 0.25rem;
+      font-size: 0.96rem;
+    }
+
+    .hint-text {
+      font-size: 0.875rem;
+      color: var(--slate-700);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      line-height: 1.45;
+      color: var(--slate-900);
+      background-color: var(--white);
+      border: 2px solid #64748b;
+      border-radius: 6px;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    /* Radio Button Group */
+    fieldset.radio-fieldset {
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.95rem;
+      background-color: var(--slate-50);
+    }
+
+    fieldset.radio-fieldset legend {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--slate-900);
+      padding: 0 0.4rem;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 0.25rem;
+    }
+
+    .radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .radio-label input[type="radio"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      accent-color: var(--forest-900);
+      cursor: pointer;
+    }
+
+    /* Repeatable Observation Entry Cards */
+    .entry-card {
+      border: 1px solid var(--slate-300);
+      border-left: 5px solid var(--forest-700);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+      background-color: #fcfefd;
+    }
+
+    .entry-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .entry-card-header h3 {
+      margin: 0;
+      color: var(--forest-900);
+      font-size: 1.08rem;
+    }
+
+    .entry-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .entry-badge.complete {
+      background-color: var(--forest-100);
+      color: var(--forest-900);
+      border: 1px solid var(--forest-700);
+    }
+
+    /* Photo Upload Widget */
+    .photo-upload-box {
+      background-color: var(--slate-50);
+      border: 2px dashed #64748b;
+      border-radius: 6px;
+      padding: 0.9rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .photo-upload-box.has-photo {
+      border-style: solid;
+      border-color: var(--forest-700);
+      background-color: var(--forest-50);
+    }
+
+    input[type="file"] {
+      font-size: 0.95rem;
+      color: var(--slate-900);
+      padding: 0.35rem 0;
+      max-width: 100%;
+    }
+
+    .photo-preview-area {
+      margin-top: 0.75rem;
+      display: none;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .photo-preview-area.visible {
+      display: flex;
+    }
+
+    .photo-preview-area img {
+      max-width: 240px;
+      max-height: 190px;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      border: 2px solid var(--forest-900);
+      object-fit: cover;
+      background-color: var(--white);
+    }
+
+    .photo-meta {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .photo-caption-text {
+      font-size: 0.9rem;
+      color: var(--slate-700);
+      margin: 0 0 0.5rem 0;
+    }
+
+    /* ==========================================================================
+       CHECKLIST & ACTION TOOLBAR
+       ========================================================================== */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.65rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 1.25rem 0;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      background-color: var(--slate-50);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .checklist-item.done {
+      background-color: var(--forest-100);
+      border-color: var(--forest-700);
+      color: var(--forest-900);
+    }
+
+    .check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 4px;
+      border: 2px solid #64748b;
+      background-color: var(--white);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.done .check-icon {
+      background-color: var(--forest-900);
+      border-color: var(--forest-900);
+      color: var(--white);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 0.65rem 1.2rem;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      min-height: 44px;
+    }
+
+    .btn-primary {
+      background-color: var(--forest-900);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--forest-700);
+    }
+
+    .btn-accent {
+      background-color: #0b4f6c;
+      color: var(--white);
+    }
+
+    .btn-accent:hover {
+      background-color: #083b52;
+    }
+
+    .btn-secondary {
+      background-color: var(--white);
+      color: var(--forest-900);
+      border-color: var(--forest-900);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--forest-100);
+    }
+
+    .btn-danger {
+      background-color: var(--white);
+      color: var(--red-800);
+      border-color: var(--red-800);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--red-50);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.875rem;
+      min-height: 36px;
+    }
+
+    .status-region {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      background-color: var(--forest-100);
+      border: 2px solid var(--forest-700);
+      color: var(--forest-900);
+    }
+
+    .status-region:empty {
+      display: none;
+    }
+
+    .status-region.error {
+      background-color: var(--red-50);
+      border-color: var(--red-800);
+      color: var(--red-800);
+    }
+
+    /* ==========================================================================
+       MODAL / LIVE REPORT PREVIEW
+       ========================================================================== */
+    .preview-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.78);
+      z-index: 1500;
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+    }
+
+    .preview-overlay.open {
+      display: block;
+    }
+
+    .preview-dialog {
+      max-width: 64rem;
+      margin: 0 auto;
+      background-color: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      background-color: var(--forest-900);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .preview-toolbar h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--white);
+    }
+
+    .preview-body {
+      padding: 1.75rem;
+    }
+
+    /* Formatted Report Output Styles (Shared by Preview, Downloaded HTML & Print) */
+    .report-doc h1 {
+      color: var(--forest-900);
+      font-size: 1.65rem;
+      margin: 0 0 0.25rem 0;
+      border-bottom: 3px solid var(--forest-900);
+      padding-bottom: 0.4rem;
+    }
+
+    .report-doc .report-sub {
+      color: var(--slate-700);
+      font-weight: 600;
+      margin: 0 0 1.25rem 0;
+    }
+
+    .report-doc h2 {
+      background-color: var(--forest-900);
+      color: var(--white);
+      font-size: 1.15rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      margin: 1.5rem 0 0.75rem 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .report-doc figure {
+      margin: 0.75rem 0 1.25rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      background-color: var(--slate-50);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .report-doc figure img {
+      max-width: 100%;
+      max-height: 320px;
+      display: block;
+      margin: 0 auto 0.5rem auto;
+      border-radius: 4px;
+    }
+
+    .report-doc figcaption {
+      font-size: 0.92rem;
+      color: var(--slate-700);
+      font-style: italic;
+      text-align: center;
+    }
+
+    .report-qa-block {
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .report-qa-block strong {
+      display: block;
+      color: var(--forest-900);
+      margin-bottom: 0.3rem;
+    }
+
+    .report-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .app-footer {
+      background-color: var(--forest-900);
+      color: #e2e8f0;
+      padding: 1.5rem 0;
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       PRINT / SAVE AS PDF STYLESHEET
+       ========================================================================== */
+    @media print {
+      body {
+        background-color: var(--white);
+        font-size: 10.5pt;
+      }
+      .skip-link,
+      .app-header,
+      main#main-content,
+      .app-footer,
+      .preview-toolbar {
+        display: none !important;
+      }
+      .preview-overlay {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .preview-dialog {
+        box-shadow: none !important;
+        max-width: 100% !important;
+      }
+      .preview-body {
+        padding: 0 !important;
+      }
+      .report-doc h2 {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tr, figure, .report-qa-block {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to laboratory form content</a>
+
+  <header class="app-header">
+    <div class="container">
+      <span class="course-badge">ENVS 1402L &bull; Introductory Environmental Science II Laboratory</span>
+      <h1>Species Interactions: Field &amp; Virtual Laboratory Report Builder</h1>
+      <p>Complete your virtual case studies and field observations below, attach your verified field photographs, preview your formatted report, and download or print a single submission file for iCollege / D2L Brightspace.</p>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Mandatory Photo Verification & Safety Reminder -->
+    <div class="rule-banner" role="region" aria-label="Mandatory Photo Verification and Privacy Rules">
+      <strong class="banner-title">Required Photograph Verification &amp; Privacy Rules</strong>
+      Every uploaded field photograph <strong>must include your hand holding a written card showing your full name and the date</strong>. For your safety and privacy, never handle unfamiliar organisms, disturb wildlife shelters, enter water, photograph people without permission, or include house numbers or vehicle license plates.
+    </div>
+
+    <!-- Collapsible Reference & Safety Guide -->
+    <details class="ref-guide">
+      <summary>Reference Guide: Learning Objectives, Key Terms &amp; Field Safety Guidelines (Click to Expand)</summary>
+      <div class="ref-content">
+        <div class="ref-grid">
+          <div class="ref-box">
+            <h3>Learning Objectives</h3>
+            <ol>
+              <li>Distinguish between biotic (living) and abiotic (nonliving) components of an ecosystem.</li>
+              <li>Identify organisms within a local ecological community using careful observation and reliable sources.</li>
+              <li>Distinguish among native, non-native, and invasive species and evaluate evidence of their status.</li>
+              <li>Recognize different types of ecological interactions and distinguish direct observation from scientific interpretation.</li>
+            </ol>
+          </div>
+          <div class="ref-box">
+            <h3>Safety &amp; Responsible Field Observation</h3>
+            <ul>
+              <li>Observe safely in a yard, campus green space, park, trail, or community garden.</li>
+              <li><strong>Do not</strong> handle unfamiliar plants, fungi, insects, or animals.</li>
+              <li><strong>Do not</strong> approach wildlife closely or disturb nests, burrows, or webs.</li>
+              <li><strong>Do not</strong> remove organisms from the environment or enter water.</li>
+              <li><strong>Scientific Identification Note:</strong> You are graded on careful observation, evidence-based reasoning, and honesty about uncertainty—not on being a professional taxonomist.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption style="caption-side: top; font-weight: 700; text-align: left; margin-bottom: 0.35rem; color: #1b4332;">
+              Key Ecological Terms Reference Table
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">Definition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Biotic components</th><td>Living or once-living organisms in an ecosystem (plants, animals, fungi, lichens, algae, microorganisms).</td></tr>
+              <tr><th scope="row">Abiotic components</th><td>Nonliving physical and chemical environmental factors (sunlight, temperature, water, soil, rocks, leaf litter, wind).</td></tr>
+              <tr><th scope="row">Competition</th><td>Two or more organisms use the same limited resource (food, water, light, nutrients, or space).</td></tr>
+              <tr><th scope="row">Predation</th><td>One organism (predator) captures, kills, and consumes another organism (prey).</td></tr>
+              <tr><th scope="row">Herbivory</th><td>An animal consumes plant or algal tissue.</td></tr>
+              <tr><th scope="row">Parasitism</th><td>One organism (parasite) benefits while the host is harmed (+ / &minus;).</td></tr>
+              <tr><th scope="row">Mutualism</th><td>Both interacting organisms benefit from the relationship (+ / +).</td></tr>
+              <tr><th scope="row">Commensalism</th><td>One organism benefits while the other is neither significantly helped nor harmed (+ / 0).</td></tr>
+              <tr><th scope="row">Native species</th><td>A species that occurs naturally within a geographic region without human introduction.</td></tr>
+              <tr><th scope="row">Non-native species</th><td>A species occurring outside its natural geographic range due to intentional or accidental human activity.</td></tr>
+              <tr><th scope="row">Invasive species</th><td>A non-native species that establishes self-sustaining populations, spreads, and causes ecological, economic, or health harm.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <form id="lab-form" novalidate>
+      <!-- ======================================================================
+           PART 1: VIRTUAL INVESTIGATION — VIDEO CASE STUDIES
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="part1-heading">
+        <h2 id="part1-heading">Part 1: Virtual Investigation &mdash; Video Case Studies</h2>
+        <p class="section-intro">Review the Species Interactions Pre-Lab page in iCollege and identify the ecological interaction shown in each of the five video case studies (Cases A&ndash;E).</p>
+
+        <div id="virtual-cases-container"></div>
+      </section>
+
+      <!-- ======================================================================
+           PART 2 — STEP 1: STUDENT & ECOSYSTEM SITE METADATA
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="step1-heading">
+        <h2 id="step1-heading">Part 2, Step 1: Student Info &amp; Ecosystem Selection</h2>
+        <p class="section-intro">Select one safe, accessible outdoor location to investigate. <strong>Privacy Reminder:</strong> Enter a general description of the location—do not include your home address or exact GPS coordinates.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="student-name">Student Full Name</label>
+            <input type="text" id="student-name" name="studentName" placeholder="e.g., Jordan Taylor">
+          </div>
+          <div class="form-group">
+            <label for="course-section">Course / Section</label>
+            <input type="text" id="course-section" name="courseSection" value="ENVS 1402L">
+          </div>
+          <div class="form-group">
+            <label for="obs-date">Date of Observation</label>
+            <input type="date" id="obs-date" name="obsDate">
+          </div>
+          <div class="form-group">
+            <label for="obs-time">Approximate Time</label>
+            <input type="text" id="obs-time" name="obsTime" placeholder="e.g., 2:30 PM">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="eco-type">General Type of Ecosystem or Habitat</label>
+            <input type="text" id="eco-type" name="ecoType" placeholder="e.g., Urban park hardwood edge, campus courtyard">
+          </div>
+          <div class="form-group">
+            <label for="eco-location">General Location (No home address or GPS)</label>
+            <input type="text" id="eco-location" name="ecoLocation" placeholder="e.g., Neighborhood greenway in Atlanta, GA">
+          </div>
+          <div class="form-group">
+            <label for="eco-weather">Weather Conditions</label>
+            <input type="text" id="eco-weather" name="ecoWeather" placeholder="e.g., 74°F, partly cloudy, light breeze">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eco-description">Initial Ecosystem Description (3&ndash;5 sentences)</label>
+          <span class="hint-text" id="hint-eco-desc">Describe the dominant vegetation, degree of human disturbance, and key environmental features you immediately notice.</span>
+          <textarea id="eco-description" name="ecoDescription" rows="4" aria-describedby="hint-eco-desc"></textarea>
+        </div>
+
+        <div class="photo-upload-box" id="box-photo-overall">
+          <label for="photo-overall">Overall Ecosystem Photograph (Include your name &amp; date card)</label>
+          <span class="hint-text" id="hint-photo-overall">Upload a wide-angle view showing your selected study site and your handwritten name/date card.</span>
+          <input type="file" id="photo-overall" accept="image/*" aria-describedby="hint-photo-overall" data-photo-key="overall">
+          <div class="photo-preview-area" id="preview-overall">
+            <img id="img-overall" src="" alt="Preview of overall ecosystem photograph">
+            <div class="photo-meta">
+              <p class="photo-caption-text" id="cap-overall"></p>
+              <button type="button" class="btn-danger btn-sm" data-remove-photo="overall">Remove Photo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PART 2 — STEP 2: ABIOTIC COMPONENTS (3 REQUIRED)
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="step2-heading">
+        <h2 id="step2-heading">Part 2, Step 2: Abiotic Components (3 Required)</h2>
+        <p class="section-intro">Locate and photograph <strong>three different abiotic (nonliving) components</strong> of your ecosystem (e.g., sunlight/shade gradient, water, soil, rocks, leaf litter, moisture, wind exposure, topography, or paved surfaces).</p>
+
+        <div id="abiotic-container"></div>
+
+        <div class="form-group">
+          <label for="abiotic-analysis">Abiotic Factor Analysis</label>
+          <span class="hint-text" id="hint-abiotic-analysis">Choose one abiotic factor above and explain how a change in this factor could alter the organisms living in this ecosystem.</span>
+          <textarea id="abiotic-analysis" name="abioticAnalysis" rows="3" aria-describedby="hint-abiotic-analysis"></textarea>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PART 2 — STEP 3: BIOTIC COMPONENTS (5 REQUIRED)
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="step3-heading">
+        <h2 id="step3-heading">Part 2, Step 3: Biotic Components (5 Required)</h2>
+        <p class="section-intro">Photograph at least <strong>five different organisms</strong> in your study area, aiming to include organisms from more than one major group (plants, animals, fungi, lichens, insects, birds, mosses, or algae). Provide common and scientific names when possible, or identify at a broader taxonomic level if uncertain.</p>
+
+        <div id="biotic-container"></div>
+      </section>
+
+      <!-- ======================================================================
+           PART 2 — STEP 4: NATIVE, NON-NATIVE, AND INVASIVE SPECIES
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="step4-heading">
+        <h2 id="step4-heading">Part 2, Step 4: Native, Non-Native, and Invasive Species</h2>
+        <p class="section-intro">Document one verified native species and (when reasonably available) one non-native or invasive species at your site.</p>
+
+        <!-- 4A. Native Species -->
+        <div class="entry-card">
+          <div class="entry-card-header">
+            <h3>4A. Native Species Documentation</h3>
+            <span class="entry-badge" id="badge-native">Incomplete</span>
+          </div>
+
+          <div class="photo-upload-box" id="box-photo-native">
+            <label for="photo-native">Native Species Photograph (Include your name &amp; date card)</label>
+            <input type="file" id="photo-native" accept="image/*" data-photo-key="native">
+            <div class="photo-preview-area" id="preview-native">
+              <img id="img-native" src="" alt="Preview of native species photograph">
+              <div class="photo-meta">
+                <p class="photo-caption-text" id="cap-native"></p>
+                <button type="button" class="btn-danger btn-sm" data-remove-photo="native">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="native-common">Native Species Common Name</label>
+              <input type="text" id="native-common" placeholder="e.g., White Oak">
+            </div>
+            <div class="form-group">
+              <label for="native-sci">Scientific Name (if known)</label>
+              <input type="text" id="native-sci" placeholder="e.g., Quercus alba">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="native-evidence">Evidence That the Species Is Native to Your Region</label>
+            <textarea id="native-evidence" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="native-source">Source Used to Verify Native Status</label>
+            <input type="text" id="native-source" placeholder="e.g., USDA PLANTS Database, iNaturalist, Lady Bird Johnson Wildflower Center">
+          </div>
+
+          <div class="form-group">
+            <label for="native-role">Ecological Role in the Local Ecosystem</label>
+            <textarea id="native-role" rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- 4B. Non-Native or Invasive Species -->
+        <div class="entry-card">
+          <div class="entry-card-header">
+            <h3>4B. Non-Native or Invasive Species Documentation</h3>
+            <span class="entry-badge" id="badge-invasive">Incomplete</span>
+          </div>
+
+          <div class="photo-upload-box" id="box-photo-invasive">
+            <label for="photo-invasive">Non-Native / Invasive Species Photograph (Include your name &amp; date card)</label>
+            <input type="file" id="photo-invasive" accept="image/*" data-photo-key="invasive">
+            <div class="photo-preview-area" id="preview-invasive">
+              <img id="img-invasive" src="" alt="Preview of non-native or invasive species photograph">
+              <div class="photo-meta">
+                <p class="photo-caption-text" id="cap-invasive"></p>
+                <button type="button" class="btn-danger btn-sm" data-remove-photo="invasive">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inv-common">Species Common Name</label>
+              <input type="text" id="inv-common" placeholder="e.g., Chinese Privet or Dandelion">
+            </div>
+            <div class="form-group">
+              <label for="inv-sci">Scientific Name (if known)</label>
+              <input type="text" id="inv-sci" placeholder="e.g., Ligustrum sinense">
+            </div>
+          </div>
+
+          <fieldset class="radio-fieldset">
+            <legend>Species Classification</legend>
+            <div class="radio-row">
+              <label class="radio-label"><input type="radio" name="invClass" value="Non-native"> Non-native (introduced, not documented as invasive)</label>
+              <label class="radio-label"><input type="radio" name="invClass" value="Invasive"> Invasive (spreads and causes ecological/economic harm)</label>
+            </div>
+          </fieldset>
+
+          <div class="form-group">
+            <label for="inv-evidence">Evidence Supporting Your Classification</label>
+            <textarea id="inv-evidence" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="inv-source">Source Used to Verify Status</label>
+            <input type="text" id="inv-source" placeholder="e.g., Georgia Invasive Species Council, USDA Forest Service, EDDMapS">
+          </div>
+
+          <div class="form-group">
+            <label for="inv-effect">If Invasive, Describe One Documented Ecological Effect</label>
+            <textarea id="inv-effect" rows="2" placeholder="Describe how this species affects native plants, wildlife, or soil/light conditions..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PART 2 — STEP 5 & STEP 6: COMMUNITY INTERACTIONS & EVIDENCE VS. INTERPRETATION
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="step5-heading">
+        <h2 id="step5-heading">Part 2, Step 5 &amp; Step 6: Community Interactions &amp; Evidence Evaluation</h2>
+        <p class="section-intro">Find photographic evidence of at least <strong>three distinct community interactions</strong> at your site, then evaluate direct versus indirect evidence for one selected example.</p>
+
+        <div id="interactions-container"></div>
+
+        <!-- Step 6: Evidence vs. Interpretation -->
+        <div class="entry-card">
+          <div class="entry-card-header">
+            <h3>Step 6: Evidence Versus Interpretation</h3>
+          </div>
+          <p class="hint-text">Ecologists often observe physical signs of an interaction (indirect evidence, such as chewed leaves or a spider web) rather than witnessing the interaction directly. Choose one of your three interactions above to analyze.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ev-interaction-num">Selected Community Interaction</label>
+              <select id="ev-interaction-num">
+                <option value="">-- Select Interaction (1, 2, or 3) --</option>
+                <option value="Interaction 1">Interaction 1</option>
+                <option value="Interaction 2">Interaction 2</option>
+                <option value="Interaction 3">Interaction 3</option>
+              </select>
+            </div>
+
+            <fieldset class="radio-fieldset">
+              <legend>Type of Evidence Photographed</legend>
+              <div class="radio-row">
+                <label class="radio-label"><input type="radio" name="evType" value="Direct evidence"> Direct evidence</label>
+                <label class="radio-label"><input type="radio" name="evType" value="Indirect evidence"> Indirect evidence</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-observed">What I Directly Observed in the Field / Photograph</label>
+            <textarea id="ev-observed" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-inferred">What Ecological Process I Inferred</label>
+            <textarea id="ev-inferred" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-support">Evidence Supporting My Interpretation</label>
+            <textarea id="ev-support" rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           ECOSYSTEM ANALYSIS & SYNTHESIS
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="analysis-heading">
+        <h2 id="analysis-heading">Ecosystem Analysis &amp; Synthesis</h2>
+        <p class="section-intro">Connect your field observations to broader abiotic and community-level ecological principles.</p>
+
+        <div class="form-group">
+          <label for="syn-abiotic-biotic">1. Abiotic&ndash;Biotic Connection</label>
+          <span class="hint-text" id="hint-syn-ab">Choose one organism you photographed and explain how at least two abiotic factors could affect its survival or distribution.</span>
+          <textarea id="syn-abiotic-biotic" rows="3" aria-describedby="hint-syn-ab"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="syn-community">2. Community Connections</label>
+          <span class="hint-text" id="hint-syn-comm">Choose one species from your investigation and explain how changes in its population could affect at least one other species in the community.</span>
+          <textarea id="syn-community" rows="3" aria-describedby="hint-syn-comm"></textarea>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           LIVE SUBMISSION CHECKLIST & EXPORT TOOLBAR
+           ====================================================================== -->
+      <section class="card-section" aria-labelledby="checklist-heading">
+        <h2 id="checklist-heading">Submission Checklist &amp; Generate Completed Report File</h2>
+        <p class="section-intro">Verify that every required photograph and entry is complete below. Use <strong>Preview Full Report</strong> to review your formatted report, <strong>Print / Save as PDF</strong> to create a PDF for iCollege/D2L upload, or <strong>Download Completed HTML Report</strong> to save a single self-contained file with all answers and embedded photos.</p>
+
+        <ul class="checklist-grid" id="submission-checklist" aria-label="Required Field Photograph Checklist">
+          <li class="checklist-item" id="chk-overall"><span class="check-icon" aria-hidden="true"></span><span>Overall ecosystem photo (Step 1)</span></li>
+          <li class="checklist-item" id="chk-abiotic"><span class="check-icon" aria-hidden="true"></span><span>3 Abiotic component photos (<span id="cnt-abiotic">0</span>/3)</span></li>
+          <li class="checklist-item" id="chk-biotic"><span class="check-icon" aria-hidden="true"></span><span>5 Biotic component photos (<span id="cnt-biotic">0</span>/5)</span></li>
+          <li class="checklist-item" id="chk-native"><span class="check-icon" aria-hidden="true"></span><span>1 Native species photo (Step 4A)</span></li>
+          <li class="checklist-item" id="chk-invasive"><span class="check-icon" aria-hidden="true"></span><span>1 Non-native / invasive photo (Step 4B)</span></li>
+          <li class="checklist-item" id="chk-interactions"><span class="check-icon" aria-hidden="true"></span><span>3 Community interaction photos (<span id="cnt-interactions">0</span>/3)</span></li>
+        </ul>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-preview">Preview Full Report</button>
+          <button type="button" class="btn-accent" id="btn-print-direct">Print / Save as PDF</button>
+          <button type="button" class="btn-primary" id="btn-download-html">Download Completed HTML Report</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="btn-save-draft">Save Draft in Browser</button>
+          <button type="button" class="btn-secondary" id="btn-load-draft">Load Saved Draft</button>
+          <button type="button" class="btn-danger" id="btn-clear-all">Clear Form</button>
+        </div>
+
+        <div id="app-status" class="status-region" role="status" aria-live="polite"></div>
+      </section>
+    </form>
+  </main>
+
+  <!-- ==========================================================================
+       FULL REPORT PREVIEW MODAL (ALSO USED FOR PRINT / PDF EXPORT)
+       ========================================================================== -->
+  <div class="preview-overlay" id="preview-overlay" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="preview-dialog">
+      <div class="preview-toolbar">
+        <h2 id="preview-modal-title">Completed Lab Report Preview</h2>
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="btn-accent btn-sm" id="btn-modal-print">Print / Save as PDF</button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-modal-download">Download HTML File</button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-modal-close">Close Preview</button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <article class="report-doc" id="rendered-report-container"></article>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p style="margin: 0;">ENVS 1402L: Introductory Environmental Science II Laboratory &bull; Species Interactions Report Builder &bull; Images are resized locally in your browser so your exported submission file remains compact and accessible.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRAFT_STORAGE_KEY = 'envs1402l_species_interactions_draft_v1';
+      const INTERACTION_TYPES = [
+        'Competition',
+        'Predation',
+        'Herbivory',
+        'Parasitism',
+        'Mutualism',
+        'Commensalism'
+      ];
+
+      // Central store for compressed DataURL images keyed by slot id
+      const photoStore = {};
+
+      const statusEl = document.getElementById('app-status');
+
+      function announceStatus(message, isError) {
+        if (!statusEl) return;
+        statusEl.textContent = message;
+        statusEl.className = 'status-region' + (isError ? ' error' : '');
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTextOrPlaceholder(val) {
+        const trimmed = (val || '').trim();
+        return trimmed ? escapeHtml(trimmed).replace(/\n/g, '<br>') : '<em>Not entered</em>';
+      }
+
+      /* ========================================================================
+         1. DYNAMICALLY BUILD REPEATED FORM SECTIONS (PART 1, STEP 2, 3, 5)
+         ======================================================================== */
+      function buildInteractionOptions() {
+        return '<option value="">-- Select Interaction Type --</option>' +
+          INTERACTION_TYPES.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+      }
+
+      // Build Part 1: Cases A - E
+      const casesContainer = document.getElementById('virtual-cases-container');
+      ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
+        const div = document.createElement('div');
+        div.className = 'form-grid';
+        div.style.marginBottom = '0.5rem';
+        div.innerHTML =
+          '<div class="form-group">' +
+            '<label for="case-' + letter + '-type">Case ' + letter + ' &mdash; Interaction Type</label>' +
+            '<select id="case-' + letter + '-type">' + buildInteractionOptions() + '</select>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label for="case-' + letter + '-notes">Case ' + letter + ' &mdash; Brief Observation Note (Optional)</label>' +
+            '<input type="text" id="case-' + letter + '-notes" placeholder="Organisms involved or key clue from video">' +
+          '</div>';
+        casesContainer.appendChild(div);
+      });
+
+      // Build Step 2: 3 Abiotic Components
+      const abioticContainer = document.getElementById('abiotic-container');
+      for (let i = 1; i <= 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.innerHTML =
+          '<div class="entry-card-header">' +
+            '<h3>Abiotic Component ' + i + '</h3>' +
+            '<span class="entry-badge" id="badge-abiotic-' + i + '">Incomplete</span>' +
+          '</div>' +
+          '<div class="photo-upload-box" id="box-photo-abiotic_' + i + '">' +
+            '<label for="photo-abiotic_' + i + '">Abiotic Component ' + i + ' Photograph (Include name &amp; date card)</label>' +
+            '<input type="file" id="photo-abiotic_' + i + '" accept="image/*" data-photo-key="abiotic_' + i + '">' +
+            '<div class="photo-preview-area" id="preview-abiotic_' + i + '">' +
+              '<img id="img-abiotic_' + i + '" src="" alt="Preview of abiotic component ' + i + ' photograph">' +
+              '<div class="photo-meta">' +
+                '<p class="photo-caption-text" id="cap-abiotic_' + i + '"></p>' +
+                '<button type="button" class="btn-danger btn-sm" data-remove-photo="abiotic_' + i + '">Remove Photo</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+            '<div class="form-group">' +
+              '<label for="abiotic-' + i + '-name">Abiotic Component Name</label>' +
+              '<input type="text" id="abiotic-' + i + '-name" placeholder="e.g., Shaded moist soil, sunlit granite rock, stream water">' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label for="abiotic-' + i + '-obs">Field Observation</label>' +
+              '<input type="text" id="abiotic-' + i + '-obs" placeholder="Describe texture, moisture, shade, temperature, or location">' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group" style="margin-bottom: 0;">' +
+            '<label for="abiotic-' + i + '-influence">How Could This Factor Influence Organisms?</label>' +
+            '<textarea id="abiotic-' + i + '-influence" rows="2"></textarea>' +
+          '</div>';
+        abioticContainer.appendChild(card);
+      }
+
+      // Build Step 3: 5 Biotic Components
+      const bioticContainer = document.getElementById('biotic-container');
+      for (let i = 1; i <= 5; i++) {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.innerHTML =
+          '<div class="entry-card-header">' +
+            '<h3>Biotic Component ' + i + '</h3>' +
+            '<span class="entry-badge" id="badge-biotic-' + i + '">Incomplete</span>' +
+          '</div>' +
+          '<div class="photo-upload-box" id="box-photo-biotic_' + i + '">' +
+            '<label for="photo-biotic_' + i + '">Biotic Component ' + i + ' Photograph (Include name &amp; date card)</label>' +
+            '<input type="file" id="photo-biotic_' + i + '" accept="image/*" data-photo-key="biotic_' + i + '">' +
+            '<div class="photo-preview-area" id="preview-biotic_' + i + '">' +
+              '<img id="img-biotic_' + i + '" src="" alt="Preview of biotic component ' + i + ' photograph">' +
+              '<div class="photo-meta">' +
+                '<p class="photo-caption-text" id="cap-biotic_' + i + '"></p>' +
+                '<button type="button" class="btn-danger btn-sm" data-remove-photo="biotic_' + i + '">Remove Photo</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+            '<div class="form-group">' +
+              '<label for="biotic-' + i + '-group">Organism / Major Group</label>' +
+              '<input type="text" id="biotic-' + i + '-group" placeholder="e.g., Flowering plant, insect, crustose lichen, fungus, bird">' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label for="biotic-' + i + '-id">Identification (Common &amp; Scientific Name or Taxonomic Group)</label>' +
+              '<input type="text" id="biotic-' + i + '-id" placeholder="e.g., Eastern Gray Squirrel (Sciurus carolinensis)">' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group" style="margin-bottom: 0;">' +
+            '<label for="biotic-' + i + '-role">Ecological Role or Observation</label>' +
+            '<textarea id="biotic-' + i + '-role" rows="2"></textarea>' +
+          '</div>';
+        bioticContainer.appendChild(card);
+      }
+
+      // Build Step 5: 3 Community Interactions
+      const interactionsContainer = document.getElementById('interactions-container');
+      for (let i = 1; i <= 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.innerHTML =
+          '<div class="entry-card-header">' +
+            '<h3>Community Interaction ' + i + '</h3>' +
+            '<span class="entry-badge" id="badge-inter-' + i + '">Incomplete</span>' +
+          '</div>' +
+          '<div class="photo-upload-box" id="box-photo-inter_' + i + '">' +
+            '<label for="photo-inter_' + i + '">Community Interaction ' + i + ' Photograph (Include name &amp; date card)</label>' +
+            '<input type="file" id="photo-inter_' + i + '" accept="image/*" data-photo-key="inter_' + i + '">' +
+            '<div class="photo-preview-area" id="preview-inter_' + i + '">' +
+              '<img id="img-inter_' + i + '" src="" alt="Preview of community interaction ' + i + ' photograph">' +
+              '<div class="photo-meta">' +
+                '<p class="photo-caption-text" id="cap-inter_' + i + '"></p>' +
+                '<button type="button" class="btn-danger btn-sm" data-remove-photo="inter_' + i + '">Remove Photo</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+            '<div class="form-group">' +
+              '<label for="inter-' + i + '-orgs">Organism(s) Involved</label>' +
+              '<input type="text" id="inter-' + i + '-orgs" placeholder="e.g., Honeybee and clover flower; leaf-miner insect and oak leaf">' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label for="inter-' + i + '-type">Type of Interaction</label>' +
+              '<select id="inter-' + i + '-type">' + buildInteractionOptions() + '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label for="inter-' + i + '-evidence">Photographic or Observational Evidence</label>' +
+            '<textarea id="inter-' + i + '-evidence" rows="2"></textarea>' +
+          '</div>' +
+          '<div class="form-group" style="margin-bottom: 0;">' +
+            '<label for="inter-' + i + '-why">Explain Why the Observation Is Consistent With This Type of Interaction</label>' +
+            '<textarea id="inter-' + i + '-why" rows="2"></textarea>' +
+          '</div>';
+        interactionsContainer.appendChild(card);
+      }
+
+      /* ========================================================================
+         2. CLIENT-SIDE IMAGE RESIZING & PREVIEW MANAGEMENT
+         ======================================================================== */
+      function compressImageFile(file, maxDimension, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Unable to read selected image file.'));
+          reader.onload = function (event) {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Selected file is not a valid image.'));
+            img.onload = function () {
+              let width = img.width;
+              let height = img.height;
+              if (width > maxDimension || height > maxDimension) {
+                if (width > height) {
+                  height = Math.round((height * maxDimension) / width);
+                  width = maxDimension;
+                } else {
+                  width = Math.round((width * maxDimension) / height);
+                  height = maxDimension;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+              resolve({
+                dataUrl: compressedDataUrl,
+                fileName: file.name,
+                dimensions: width + 'x' + height + ' px'
+              });
+            };
+            img.src = event.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function applyPhotoPreview(key, photoObj) {
+        const box = document.getElementById('box-photo-' + key);
+        const preview = document.getElementById('preview-' + key);
+        const img = document.getElementById('img-' + key);
+        const cap = document.getElementById('cap-' + key);
+
+        if (photoObj && photoObj.dataUrl) {
+          photoStore[key] = photoObj;
+          if (box) box.classList.add('has-photo');
+          if (img) img.src = photoObj.dataUrl;
+          if (cap) {
+            cap.textContent = 'Attached: ' + (photoObj.fileName || 'Field Photo') +
+              (photoObj.dimensions ? ' (' + photoObj.dimensions + ')' : '');
+          }
+          if (preview) preview.classList.add('visible');
+        } else {
+          delete photoStore[key];
+          if (box) box.classList.remove('has-photo');
+          if (img) img.src = '';
+          if (cap) cap.textContent = '';
+          if (preview) preview.classList.remove('visible');
+          const fileInput = document.getElementById('photo-' + key);
+          if (fileInput) fileInput.value = '';
+        }
+        updateProgressAndBadges();
+      }
+
+      document.querySelectorAll('input[type="file"][data-photo-key]').forEach(input => {
+        input.addEventListener('change', async function () {
+          const key = this.getAttribute('data-photo-key');
+          const file = this.files && this.files[0];
+          if (!file) return;
+          try {
+            announceStatus('Processing and optimizing image "' + file.name + '"...', false);
+            const compressed = await compressImageFile(file, 880, 0.8);
+            applyPhotoPreview(key, compressed);
+            announceStatus('Attached photograph "' + file.name + '".', false);
+          } catch (err) {
+            announceStatus(err.message || 'Error loading photograph.', true);
+          }
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        const removeKey = e.target && e.target.getAttribute('data-remove-photo');
+        if (removeKey) {
+          applyPhotoPreview(removeKey, null);
+          announceStatus('Photograph removed.', false);
+        }
+      });
+
+      /* ========================================================================
+         3. LIVE SUBMISSION CHECKLIST & ENTRY BADGE UPDATER
+         ======================================================================== */
+      function setChecklistDone(id, isDone) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const icon = el.querySelector('.check-icon');
+        if (isDone) {
+          el.classList.add('done');
+          if (icon) icon.textContent = '✓';
+        } else {
+          el.classList.remove('done');
+          if (icon) icon.textContent = '';
+        }
+      }
+
+      function setBadge(id, isComplete) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (isComplete) {
+          el.classList.add('complete');
+          el.textContent = 'Photo + Details Ready';
+        } else {
+          el.classList.remove('complete');
+          el.textContent = 'Incomplete';
+        }
+      }
+
+      function updateProgressAndBadges() {
+        // Overall photo
+        setChecklistDone('chk-overall', Boolean(photoStore.overall));
+
+        // Abiotic count & badges
+        let abCount = 0;
+        for (let i = 1; i <= 3; i++) {
+          const hasPhoto = Boolean(photoStore['abiotic_' + i]);
+          if (hasPhoto) abCount++;
+          const hasText = document.getElementById('abiotic-' + i + '-name').value.trim().length > 0;
+          setBadge('badge-abiotic-' + i, hasPhoto && hasText);
+        }
+        document.getElementById('cnt-abiotic').textContent = String(abCount);
+        setChecklistDone('chk-abiotic', abCount === 3);
+
+        // Biotic count & badges
+        let bioCount = 0;
+        for (let i = 1; i <= 5; i++) {
+          const hasPhoto = Boolean(photoStore['biotic_' + i]);
+          if (hasPhoto) bioCount++;
+          const hasText = document.getElementById('biotic-' + i + '-id').value.trim().length > 0;
+          setBadge('badge-biotic-' + i, hasPhoto && hasText);
+        }
+        document.getElementById('cnt-biotic').textContent = String(bioCount);
+        setChecklistDone('chk-biotic', bioCount === 5);
+
+        // Native & Invasive
+        const hasNativePhoto = Boolean(photoStore.native);
+        const hasNativeName = document.getElementById('native-common').value.trim().length > 0;
+        setChecklistDone('chk-native', hasNativePhoto);
+        setBadge('badge-native', hasNativePhoto && hasNativeName);
+
+        const hasInvPhoto = Boolean(photoStore.invasive);
+        const hasInvName = document.getElementById('inv-common').value.trim().length > 0;
+        setChecklistDone('chk-invasive', hasInvPhoto);
+        setBadge('badge-invasive', hasInvPhoto && hasInvName);
+
+        // Interactions count & badges
+        let interCount = 0;
+        for (let i = 1; i <= 3; i++) {
+          const hasPhoto = Boolean(photoStore['inter_' + i]);
+          if (hasPhoto) interCount++;
+          const hasType = document.getElementById('inter-' + i + '-type').value.trim().length > 0;
+          setBadge('badge-inter-' + i, hasPhoto && hasType);
+        }
+        document.getElementById('cnt-interactions').textContent = String(interCount);
+        setChecklistDone('chk-interactions', interCount === 3);
+      }
+
+      document.getElementById('lab-form').addEventListener('input', updateProgressAndBadges);
+      document.getElementById('lab-form').addEventListener('change', updateProgressAndBadges);
+
+      /* ========================================================================
+         4. COLLECT FORM STATE & GENERATE FORMATTED REPORT HTML
+         ======================================================================== */
+      function collectFormData() {
+        const cases = ['A', 'B', 'C', 'D', 'E'].map(letter => ({
+          letter: letter,
+          type: document.getElementById('case-' + letter + '-type').value,
+          notes: document.getElementById('case-' + letter + '-notes').value
+        }));
+
+        const abiotic = [];
+        for (let i = 1; i <= 3; i++) {
+          abiotic.push({
+            index: i,
+            name: document.getElementById('abiotic-' + i + '-name').value,
+            obs: document.getElementById('abiotic-' + i + '-obs').value,
+            influence: document.getElementById('abiotic-' + i + '-influence').value,
+            photo: photoStore['abiotic_' + i] || null
+          });
+        }
+
+        const biotic = [];
+        for (let i = 1; i <= 5; i++) {
+          biotic.push({
+            index: i,
+            group: document.getElementById('biotic-' + i + '-group').value,
+            id: document.getElementById('biotic-' + i + '-id').value,
+            role: document.getElementById('biotic-' + i + '-role').value,
+            photo: photoStore['biotic_' + i] || null
+          });
+        }
+
+        const interactions = [];
+        for (let i = 1; i <= 3; i++) {
+          interactions.push({
+            index: i,
+            orgs: document.getElementById('inter-' + i + '-orgs').value,
+            type: document.getElementById('inter-' + i + '-type').value,
+            evidence: document.getElementById('inter-' + i + '-evidence').value,
+            why: document.getElementById('inter-' + i + '-why').value,
+            photo: photoStore['inter_' + i] || null
+          });
+        }
+
+        const invClassRadio = document.querySelector('input[name="invClass"]:checked');
+        const evTypeRadio = document.querySelector('input[name="evType"]:checked');
+
+        return {
+          studentName: document.getElementById('student-name').value,
+          courseSection: document.getElementById('course-section').value,
+          obsDate: document.getElementById('obs-date').value,
+          obsTime: document.getElementById('obs-time').value,
+          ecoType: document.getElementById('eco-type').value,
+          ecoLocation: document.getElementById('eco-location').value,
+          ecoWeather: document.getElementById('eco-weather').value,
+          ecoDescription: document.getElementById('eco-description').value,
+          overallPhoto: photoStore.overall || null,
+          cases: cases,
+          abiotic: abiotic,
+          abioticAnalysis: document.getElementById('abiotic-analysis').value,
+          biotic: biotic,
+          native: {
+            common: document.getElementById('native-common').value,
+            sci: document.getElementById('native-sci').value,
+            evidence: document.getElementById('native-evidence').value,
+            source: document.getElementById('native-source').value,
+            role: document.getElementById('native-role').value,
+            photo: photoStore.native || null
+          },
+          invasive: {
+            common: document.getElementById('inv-common').value,
+            sci: document.getElementById('inv-sci').value,
+            classification: invClassRadio ? invClassRadio.value : '',
+            evidence: document.getElementById('inv-evidence').value,
+            source: document.getElementById('inv-source').value,
+            effect: document.getElementById('inv-effect').value,
+            photo: photoStore.invasive || null
+          },
+          interactions: interactions,
+          step6: {
+            selectedInteraction: document.getElementById('ev-interaction-num').value,
+            evidenceType: evTypeRadio ? evTypeRadio.value : '',
+            observed: document.getElementById('ev-observed').value,
+            inferred: document.getElementById('ev-inferred').value,
+            support: document.getElementById('ev-support').value
+          },
+          synthesis: {
+            abioticBiotic: document.getElementById('syn-abiotic-biotic').value,
+            community: document.getElementById('syn-community').value
+          }
+        };
+      }
+
+      function renderFigureHtml(photoObj, altText, captionText) {
+        if (!photoObj || !photoObj.dataUrl) {
+          return '<p><em>[No photograph attached for ' + escapeHtml(captionText) + ']</em></p>';
+        }
+        return (
+          '<figure>' +
+            '<img src="' + photoObj.dataUrl + '" alt="' + escapeHtml(altText) + '">' +
+            '<figcaption>' + escapeHtml(captionText) + '</figcaption>' +
+          '</figure>'
+        );
+      }
+
+      function buildReportInnerHtml(data) {
+        const studentLabel = (data.studentName || '').trim() || 'Student Name Not Entered';
+        const dateLabel = (data.obsDate || '').trim() || 'Date Not Entered';
+
+        let html = '';
+        html += '<h1>Species Interactions: Field &amp; Virtual Laboratory Report</h1>';
+        html += '<p class="report-sub">' + escapeHtml(data.courseSection || 'ENVS 1402L') + ' &bull; Introductory Environmental Science II Laboratory</p>';
+
+        // Metadata Table
+        html += '<table><tbody>';
+        html += '<tr><th scope="row" style="width:28%;">Student Name</th><td>' + formatTextOrPlaceholder(data.studentName) + '</td>';
+        html += '<th scope="row" style="width:22%;">Date of Observation</th><td>' + formatTextOrPlaceholder(data.obsDate) + '</td></tr>';
+        html += '<tr><th scope="row">Ecosystem / Habitat Type</th><td>' + formatTextOrPlaceholder(data.ecoType) + '</td>';
+        html += '<th scope="row">Approximate Time</th><td>' + formatTextOrPlaceholder(data.obsTime) + '</td></tr>';
+        html += '<tr><th scope="row">General Location</th><td>' + formatTextOrPlaceholder(data.ecoLocation) + '</td>';
+        html += '<th scope="row">Weather Conditions</th><td>' + formatTextOrPlaceholder(data.ecoWeather) + '</td></tr>';
+        html += '</tbody></table>';
+
+        // Part 1
+        html += '<h2>Part 1: Virtual Investigation &mdash; Video Case Studies</h2>';
+        html += '<table><thead><tr><th scope="col">Video Case</th><th scope="col">Identified Interaction Type</th><th scope="col">Observation Notes</th></tr></thead><tbody>';
+        data.cases.forEach(c => {
+          html += '<tr><th scope="row">Case ' + c.letter + '</th><td>' + formatTextOrPlaceholder(c.type) + '</td><td>' + formatTextOrPlaceholder(c.notes) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+
+        // Part 2 Step 1
+        html += '<h2>Part 2, Step 1: Ecosystem Overview &amp; Site Photograph</h2>';
+        html += '<div class="report-qa-block"><strong>Initial Ecosystem Description:</strong>' + formatTextOrPlaceholder(data.ecoDescription) + '</div>';
+        html += renderFigureHtml(
+          data.overallPhoto,
+          'Overall ecosystem photograph submitted by ' + studentLabel + ' on ' + dateLabel,
+          'Figure 1. Overall ecosystem photograph (' + studentLabel + ', ' + dateLabel + ').'
+        );
+
+        // Part 2 Step 2
+        html += '<h2>Part 2, Step 2: Abiotic Components</h2>';
+        html += '<table><thead><tr><th scope="col">Item</th><th scope="col">Abiotic Component</th><th scope="col">Field Observation</th><th scope="col">Influence on Organisms</th></tr></thead><tbody>';
+        data.abiotic.forEach(a => {
+          html += '<tr><th scope="row">Abiotic ' + a.index + '</th><td>' + formatTextOrPlaceholder(a.name) + '</td><td>' + formatTextOrPlaceholder(a.obs) + '</td><td>' + formatTextOrPlaceholder(a.influence) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        html += '<div class="report-photo-grid">';
+        data.abiotic.forEach(a => {
+          const label = (a.name || '').trim() || ('Abiotic Component ' + a.index);
+          html += renderFigureHtml(
+            a.photo,
+            'Abiotic component ' + a.index + ': ' + label,
+            'Abiotic Photo ' + a.index + ': ' + label
+          );
+        });
+        html += '</div>';
+        html += '<div class="report-qa-block"><strong>Abiotic Factor Change Analysis:</strong>' + formatTextOrPlaceholder(data.abioticAnalysis) + '</div>';
+
+        // Part 2 Step 3
+        html += '<h2>Part 2, Step 3: Biotic Components</h2>';
+        html += '<table><thead><tr><th scope="col">Item</th><th scope="col">Organism / Major Group</th><th scope="col">Identification</th><th scope="col">Ecological Role or Observation</th></tr></thead><tbody>';
+        data.biotic.forEach(b => {
+          html += '<tr><th scope="row">Biotic ' + b.index + '</th><td>' + formatTextOrPlaceholder(b.group) + '</td><td>' + formatTextOrPlaceholder(b.id) + '</td><td>' + formatTextOrPlaceholder(b.role) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        html += '<div class="report-photo-grid">';
+        data.biotic.forEach(b => {
+          const label = (b.id || b.group || '').trim() || ('Biotic Component ' + b.index);
+          html += renderFigureHtml(
+            b.photo,
+            'Biotic component ' + b.index + ': ' + label,
+            'Biotic Photo ' + b.index + ': ' + label
+          );
+        });
+        html += '</div>';
+
+        // Part 2 Step 4
+        html += '<h2>Part 2, Step 4: Native, Non-Native, and Invasive Species</h2>';
+        html += '<table><thead><tr><th scope="col">Category</th><th scope="col">Species &amp; Scientific Name</th><th scope="col">Verification &amp; Evidence</th><th scope="col">Ecological Role / Impact</th></tr></thead><tbody>';
+        html += '<tr><th scope="row">4A. Native Species</th>' +
+                '<td><strong>Common:</strong> ' + formatTextOrPlaceholder(data.native.common) + '<br><strong>Scientific:</strong> <em>' + formatTextOrPlaceholder(data.native.sci) + '</em></td>' +
+                '<td><strong>Evidence:</strong> ' + formatTextOrPlaceholder(data.native.evidence) + '<br><strong>Source:</strong> ' + formatTextOrPlaceholder(data.native.source) + '</td>' +
+                '<td>' + formatTextOrPlaceholder(data.native.role) + '</td></tr>';
+        html += '<tr><th scope="row">4B. Non-Native / Invasive<br>(' + formatTextOrPlaceholder(data.invasive.classification) + ')</th>' +
+                '<td><strong>Common:</strong> ' + formatTextOrPlaceholder(data.invasive.common) + '<br><strong>Scientific:</strong> <em>' + formatTextOrPlaceholder(data.invasive.sci) + '</em></td>' +
+                '<td><strong>Evidence:</strong> ' + formatTextOrPlaceholder(data.invasive.evidence) + '<br><strong>Source:</strong> ' + formatTextOrPlaceholder(data.invasive.source) + '</td>' +
+                '<td>' + formatTextOrPlaceholder(data.invasive.effect) + '</td></tr>';
+        html += '</tbody></table>';
+        html += '<div class="report-photo-grid">';
+        html += renderFigureHtml(
+          data.native.photo,
+          'Native species: ' + ((data.native.common || '').trim() || 'Native specimen'),
+          'Native Species Photo: ' + ((data.native.common || '').trim() || 'Not specified')
+        );
+        html += renderFigureHtml(
+          data.invasive.photo,
+          'Non-native or invasive species: ' + ((data.invasive.common || '').trim() || 'Non-native specimen'),
+          'Non-Native / Invasive Photo: ' + ((data.invasive.common || '').trim() || 'Not specified')
+        );
+        html += '</div>';
+
+        // Part 2 Step 5 & 6
+        html += '<h2>Part 2, Step 5: Community Interactions</h2>';
+        html += '<table><thead><tr><th scope="col">Interaction</th><th scope="col">Organism(s) &amp; Type</th><th scope="col">Photographic / Observational Evidence</th><th scope="col">Ecological Justification</th></tr></thead><tbody>';
+        data.interactions.forEach(inter => {
+          html += '<tr><th scope="row">Interaction ' + inter.index + '</th>' +
+                  '<td><strong>Organisms:</strong> ' + formatTextOrPlaceholder(inter.orgs) + '<br><strong>Type:</strong> ' + formatTextOrPlaceholder(inter.type) + '</td>' +
+                  '<td>' + formatTextOrPlaceholder(inter.evidence) + '</td>' +
+                  '<td>' + formatTextOrPlaceholder(inter.why) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        html += '<div class="report-photo-grid">';
+        data.interactions.forEach(inter => {
+          const label = ((inter.type || '').trim() ? inter.type + ': ' : '') + ((inter.orgs || '').trim() || ('Interaction ' + inter.index));
+          html += renderFigureHtml(
+            inter.photo,
+            'Community interaction ' + inter.index + ': ' + label,
+            'Interaction Photo ' + inter.index + ': ' + label
+          );
+        });
+        html += '</div>';
+
+        html += '<h2>Part 2, Step 6: Evidence Versus Interpretation</h2>';
+        html += '<div class="report-qa-block">' +
+                '<strong>Selected Interaction &amp; Evidence Classification:</strong> ' +
+                formatTextOrPlaceholder(data.step6.selectedInteraction) + ' &mdash; ' + formatTextOrPlaceholder(data.step6.evidenceType) +
+                '<br><br><strong>What I Directly Observed:</strong> ' + formatTextOrPlaceholder(data.step6.observed) +
+                '<br><br><strong>What Ecological Process I Inferred:</strong> ' + formatTextOrPlaceholder(data.step6.inferred) +
+                '<br><br><strong>Evidence Supporting My Interpretation:</strong> ' + formatTextOrPlaceholder(data.step6.support) +
+                '</div>';
+
+        // Synthesis
+        html += '<h2>Ecosystem Analysis &amp; Synthesis</h2>';
+        html += '<div class="report-qa-block"><strong>1. Abiotic&ndash;Biotic Connection:</strong>' + formatTextOrPlaceholder(data.synthesis.abioticBiotic) + '</div>';
+        html += '<div class="report-qa-block"><strong>2. Community Connections:</strong>' + formatTextOrPlaceholder(data.synthesis.community) + '</div>';
+
+        return html;
+      }
+
+      /* ========================================================================
+         5. PREVIEW MODAL, PRINT/PDF & STANDALONE HTML DOWNLOAD
+         ======================================================================== */
+      const previewOverlay = document.getElementById('preview-overlay');
+      const reportContainer = document.getElementById('rendered-report-container');
+
+      function openReportPreview() {
+        const data = collectFormData();
+        reportContainer.innerHTML = buildReportInnerHtml(data);
+        previewOverlay.classList.add('open');
+        document.getElementById('btn-modal-close').focus();
+      }
+
+      function closeReportPreview() {
+        previewOverlay.classList.remove('open');
+        document.getElementById('btn-preview').focus();
+      }
+
+      document.getElementById('btn-preview').addEventListener('click', openReportPreview);
+      document.getElementById('btn-modal-close').addEventListener('click', closeReportPreview);
+
+      previewOverlay.addEventListener('click', function (e) {
+        if (e.target === previewOverlay) {
+          closeReportPreview();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && previewOverlay.classList.contains('open')) {
+          closeReportPreview();
+        }
+      });
+
+      function triggerPrintReport() {
+        const data = collectFormData();
+        reportContainer.innerHTML = buildReportInnerHtml(data);
+        previewOverlay.classList.add('open');
+        setTimeout(() => {
+          window.print();
+        }, 120);
+      }
+
+      document.getElementById('btn-print-direct').addEventListener('click', triggerPrintReport);
+      document.getElementById('btn-modal-print').addEventListener('click', triggerPrintReport);
+
+      function downloadStandaloneHtml() {
+        const data = collectFormData();
+        const innerReport = buildReportInnerHtml(data);
+        const safeStudent = ((data.studentName || '').trim() || 'Student')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const filename = 'ENVS1402L_Species_Interactions_Report_' + safeStudent + '.html';
+
+        const fullDocument =
+          '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n' +
+          '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+          '<title>Species Interactions Lab Report - ' + escapeHtml(data.studentName || 'Student') + '</title>\n' +
+          '<style>\n' +
+          'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.6;max-width:64rem;margin:0 auto;padding:1.5rem;background:#ffffff;}\n' +
+          'h1{color:#1b4332;font-size:1.65rem;margin:0 0 0.25rem 0;border-bottom:3px solid #1b4332;padding-bottom:0.4rem;}\n' +
+          '.report-sub{color:#374151;font-weight:600;margin:0 0 1.25rem 0;}\n' +
+          'h2{background:#1b4332;color:#ffffff;font-size:1.15rem;padding:0.45rem 0.75rem;border-radius:4px;margin:1.5rem 0 0.75rem 0;page-break-after:avoid;}\n' +
+          'table{width:100%;border-collapse:collapse;margin-bottom:1rem;font-size:0.95rem;}\n' +
+          'th,td{border:1px solid #cbd5e1;padding:0.65rem 0.75rem;text-align:left;vertical-align:top;}\n' +
+          'th{background:#1b4332;color:#ffffff;}\n' +
+          'tr:nth-child(even) td{background:#f4fbf7;}\n' +
+          '.report-qa-block{border:1px solid #cbd5e1;border-radius:6px;padding:0.85rem 1rem;margin-bottom:0.85rem;page-break-inside:avoid;}\n' +
+          '.report-qa-block strong{display:block;color:#1b4332;margin-bottom:0.3rem;}\n' +
+          '.report-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:0.75rem;}\n' +
+          'figure{margin:0.5rem 0 1rem 0;padding:0.75rem;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;page-break-inside:avoid;}\n' +
+          'figure img{max-width:100%;max-height:320px;display:block;margin:0 auto 0.5rem auto;border-radius:4px;}\n' +
+          'figcaption{font-size:0.92rem;color:#374151;font-style:italic;text-align:center;}\n' +
+          '@media print{h2,th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}\n' +
+          '</style>\n</head>\n<body>\n<main class="report-doc">\n' +
+          innerReport +
+          '\n</main>\n</body>\n</html>';
+
+        const blob = new Blob([fullDocument], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        announceStatus('Downloaded completed submission file "' + filename + '". Upload this file (or a printed PDF) to Brightspace.', false);
+      }
+
+      document.getElementById('btn-download-html').addEventListener('click', downloadStandaloneHtml);
+      document.getElementById('btn-modal-download').addEventListener('click', downloadStandaloneHtml);
+
+      /* ========================================================================
+         6. BROWSER DRAFT PERSISTENCE (SAVE / LOAD / CLEAR)
+         ======================================================================== */
+      document.getElementById('btn-save-draft').addEventListener('click', function () {
+        try {
+          const data = collectFormData();
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(data));
+          announceStatus('Draft saved in your browser! You can safely close this page and click "Load Saved Draft" later.', false);
+        } catch (err) {
+          announceStatus('Browser storage limit reached (too many high-resolution images for local draft storage). Please download your Completed HTML Report directly to save your work.', true);
+        }
+      });
+
+      document.getElementById('btn-load-draft').addEventListener('click', function () {
+        try {
+          const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+          if (!raw) {
+            announceStatus('No saved draft was found in this browser.', true);
+            return;
+          }
+          const data = JSON.parse(raw);
+
+          document.getElementById('student-name').value = data.studentName || '';
+          document.getElementById('course-section').value = data.courseSection || 'ENVS 1402L';
+          document.getElementById('obs-date').value = data.obsDate || '';
+          document.getElementById('obs-time').value = data.obsTime || '';
+          document.getElementById('eco-type').value = data.ecoType || '';
+          document.getElementById('eco-location').value = data.ecoLocation || '';
+          document.getElementById('eco-weather').value = data.ecoWeather || '';
+          document.getElementById('eco-description').value = data.ecoDescription || '';
+          applyPhotoPreview('overall', data.overallPhoto || null);
+
+          if (Array.isArray(data.cases)) {
+            data.cases.forEach(c => {
+              const tEl = document.getElementById('case-' + c.letter + '-type');
+              const nEl = document.getElementById('case-' + c.letter + '-notes');
+              if (tEl) tEl.value = c.type || '';
+              if (nEl) nEl.value = c.notes || '';
+            });
+          }
+
+          if (Array.isArray(data.abiotic)) {
+            data.abiotic.forEach(a => {
+              document.getElementById('abiotic-' + a.index + '-name').value = a.name || '';
+              document.getElementById('abiotic-' + a.index + '-obs').value = a.obs || '';
+              document.getElementById('abiotic-' + a.index + '-influence').value = a.influence || '';
+              applyPhotoPreview('abiotic_' + a.index, a.photo || null);
+            });
+          }
+          document.getElementById('abiotic-analysis').value = data.abioticAnalysis || '';
+
+          if (Array.isArray(data.biotic)) {
+            data.biotic.forEach(b => {
+              document.getElementById('biotic-' + b.index + '-group').value = b.group || '';
+              document.getElementById('biotic-' + b.index + '-id').value = b.id || '';
+              document.getElementById('biotic-' + b.index + '-role').value = b.role || '';
+              applyPhotoPreview('biotic_' + b.index, b.photo || null);
+            });
+          }
+
+          if (data.native) {
+            document.getElementById('native-common').value = data.native.common || '';
+            document.getElementById('native-sci').value = data.native.sci || '';
+            document.getElementById('native-evidence').value = data.native.evidence || '';
+            document.getElementById('native-source').value = data.native.source || '';
+            document.getElementById('native-role').value = data.native.role || '';
+            applyPhotoPreview('native', data.native.photo || null);
+          }
+
+          if (data.invasive) {
+            document.getElementById('inv-common').value = data.invasive.common || '';
+            document.getElementById('inv-sci').value = data.invasive.sci || '';
+            document.getElementById('inv-evidence').value = data.invasive.evidence || '';
+            document.getElementById('inv-source').value = data.invasive.source || '';
+            document.getElementById('inv-effect').value = data.invasive.effect || '';
+            document.querySelectorAll('input[name="invClass"]').forEach(r => {
+              r.checked = (r.value === data.invasive.classification);
+            });
+            applyPhotoPreview('invasive', data.invasive.photo || null);
+          }
+
+          if (Array.isArray(data.interactions)) {
+            data.interactions.forEach(inter => {
+              document.getElementById('inter-' + inter.index + '-orgs').value = inter.orgs || '';
+              document.getElementById('inter-' + inter.index + '-type').value = inter.type || '';
+              document.getElementById('inter-' + inter.index + '-evidence').value = inter.evidence || '';
+              document.getElementById('inter-' + inter.index + '-why').value = inter.why || '';
+              applyPhotoPreview('inter_' + inter.index, inter.photo || null);
+            });
+          }
+
+          if (data.step6) {
+            document.getElementById('ev-interaction-num').value = data.step6.selectedInteraction || '';
+            document.querySelectorAll('input[name="evType"]').forEach(r => {
+              r.checked = (r.value === data.step6.evidenceType);
+            });
+            document.getElementById('ev-observed').value = data.step6.observed || '';
+            document.getElementById('ev-inferred').value = data.step6.inferred || '';
+            document.getElementById('ev-support').value = data.step6.support || '';
+          }
+
+          if (data.synthesis) {
+            document.getElementById('syn-abiotic-biotic').value = data.synthesis.abioticBiotic || '';
+            document.getElementById('syn-community').value = data.synthesis.community || '';
+          }
+
+          updateProgressAndBadges();
+          announceStatus('Loaded your saved draft successfully.', false);
+        } catch (err) {
+          announceStatus('Unable to load saved draft from browser storage.', true);
+        }
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', function () {
+        document.getElementById('lab-form').reset();
+        Object.keys(photoStore).forEach(key => applyPhotoPreview(key, null));
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch (e) {
+          // Ignore storage errors
+        }
+        updateProgressAndBadges();
+        announceStatus('All form fields, attached photographs, and saved browser drafts have been cleared.', false);
+      });
+
+      updateProgressAndBadges();
+    })();
+  </script>
+</body>
+</html>
