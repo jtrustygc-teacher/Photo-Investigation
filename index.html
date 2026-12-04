@@ -739,7 +739,7 @@
   <header class="app-header">
     <div class="container">
       <span class="course-badge">ENVS 1402L &bull; Introductory Environmental Science II Laboratory</span>
-      <h1>Species Interactions: Field &amp; Photo Investigation Report</h1>
+      <h1>Species Interactions: Field &amp; Virtual Laboratory Report Builder</h1>
       <p>Complete your virtual case studies and field observations below, attach your verified field photographs, preview your formatted report, and download or print a single submission file for iCollege / D2L Brightspace.</p>
     </div>
   </header>
@@ -1193,15 +1193,13 @@
 
       // Build Part 1: Cases A - E
       const casesContainer = document.getElementById('virtual-cases-container');
+      casesContainer.className = 'form-grid';
       ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
         const div = document.createElement('div');
-        div.className = 'form-grid';
-        div.style.marginBottom = '0.5rem';
+        div.className = 'form-group';
         div.innerHTML =
-          '<div class="form-group">' +
-            '<label for="case-' + letter + '-type">Case ' + letter + ' &mdash; Interaction Type</label>' +
-            '<select id="case-' + letter + '-type">' + buildInteractionOptions() + '</select>' +
-          '</div>' +
+          '<label for="case-' + letter + '-type">Case ' + letter + ' &mdash; Interaction Type</label>' +
+          '<select id="case-' + letter + '-type">' + buildInteractionOptions() + '</select>';
         casesContainer.appendChild(div);
       });
 
@@ -1500,8 +1498,7 @@
       function collectFormData() {
         const cases = ['A', 'B', 'C', 'D', 'E'].map(letter => ({
           letter: letter,
-          type: document.getElementById('case-' + letter + '-type').value,
-          notes: document.getElementById('case-' + letter + '-notes').value
+          type: document.getElementById('case-' + letter + '-type').value
         }));
 
         const abiotic = [];
@@ -1619,9 +1616,9 @@
 
         // Part 1
         html += '<h2>Part 1: Virtual Investigation &mdash; Video Case Studies</h2>';
-        html += '<table><thead><tr><th scope="col">Video Case</th><th scope="col">Identified Interaction Type</th><th scope="col">Observation Notes</th></tr></thead><tbody>';
+        html += '<table><thead><tr><th scope="col" style="width:30%;">Video Case</th><th scope="col">Identified Interaction Type</th></tr></thead><tbody>';
         data.cases.forEach(c => {
-          html += '<tr><th scope="row">Case ' + c.letter + '</th><td>' + formatTextOrPlaceholder(c.type) + '</td><td>' + formatTextOrPlaceholder(c.notes) + '</td></tr>';
+          html += '<tr><th scope="row">Case ' + c.letter + '</th><td>' + formatTextOrPlaceholder(c.type) + '</td></tr>';
         });
         html += '</tbody></table>';
 
@@ -1860,9 +1857,7 @@
           if (Array.isArray(data.cases)) {
             data.cases.forEach(c => {
               const tEl = document.getElementById('case-' + c.letter + '-type');
-              const nEl = document.getElementById('case-' + c.letter + '-notes');
               if (tEl) tEl.value = c.type || '';
-              if (nEl) nEl.value = c.notes || '';
             });
           }
 
